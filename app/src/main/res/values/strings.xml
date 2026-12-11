@@ -31,7 +31,12 @@
     <string name="clear_draft">Clear draft</string>
     <string name="account">WARP account</string>
     <string name="device_name">Device name (optional)</string>
-    <string name="device_jwt">Zero Trust JWT (optional)</string>
+    <string name="device_jwt">Zero Trust enrollment JWT (manual, optional)</string>
+    <string name="use_zero_trust_service_token">Use Zero Trust Service Token</string>
+    <string name="zero_trust_team">Zero Trust team name</string>
+    <string name="zero_trust_client_id">Access Service Token client ID</string>
+    <string name="zero_trust_client_secret">Access Service Token client secret</string>
+    <string name="zero_trust_credentials_required">Enter the team, client ID, and client secret to enable registration.</string>
     <string name="register">Register new account</string>
     <string name="registering">Registering…</string>
     <string name="error_registration">Could not register with WARP. Check your network and token, then try again.</string>

@@ -169,7 +169,7 @@ internal class UsqueConfig private constructor(private val source: JSONObject, v
 
     companion object {
         private val accountKeys = setOf(
-            "private_key", "endpoint_pub_key", "endpoint_v4", "endpoint_v6", "endpoint_h2_v4",
+            "private_key", "zero_trust_team", "endpoint_pub_key", "endpoint_v4", "endpoint_v6", "endpoint_h2_v4",
             "endpoint_h2_v6", "license", "id", "access_token", "ipv4", "ipv6"
         )
 

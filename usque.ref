@@ -2,4 +2,4 @@
 # Pin to a specific commit, tag, or branch from the remote repo.
 # Update this file to bump the usque version used in builds.
 USQUE_REPO=https://github.com/justinwoo280/usque.git
-USQUE_REF=f2bdd4ae3c30a476e3511d2b986c6a882ad086bc
+USQUE_REF=2683d3f02729ec31648da19d84a7ac2607f37dff

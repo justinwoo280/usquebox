@@ -80,6 +80,10 @@ fun SettingsScreen(
     var showEndpoints by remember { mutableStateOf(false) }
     var deviceName by remember { mutableStateOf("") }
     var jwt by remember { mutableStateOf("") }
+    var useServiceToken by remember { mutableStateOf(false) }
+    var zeroTrustTeam by remember { mutableStateOf("") }
+    var zeroTrustClientId by remember { mutableStateOf("") }
+    var zeroTrustClientSecret by remember { mutableStateOf("") }
     var registering by remember { mutableStateOf(false) }
     var registerFailed by remember { mutableStateOf(false) }
 
@@ -115,6 +119,11 @@ fun SettingsScreen(
                     importIssue = null
                     saveIssue = null
                     registerFailed = false
+                    useServiceToken = false
+                    jwt = ""
+                    zeroTrustTeam = ""
+                    zeroTrustClientId = ""
+                    zeroTrustClientSecret = ""
                     showJson = true
                 }) {
                     Icon(Icons.Default.Delete, stringResource(R.string.clear_draft))
@@ -129,35 +138,80 @@ fun SettingsScreen(
             SettingsHeading(R.string.account)
             SettingsCard {
                 SettingField(R.string.device_name, deviceName, { deviceName = it })
-                OutlinedTextField(
-                    value = jwt,
-                    onValueChange = { jwt = it },
-                    label = { Text(stringResource(R.string.device_jwt)) },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                SettingSwitch(R.string.use_zero_trust_service_token, useServiceToken) {
+                    useServiceToken = it
+                    registerFailed = false
+                    if (it) jwt = "" else zeroTrustClientSecret = ""
+                }
+                if (useServiceToken) {
+                    OutlinedTextField(
+                        value = zeroTrustTeam,
+                        onValueChange = { zeroTrustTeam = it },
+                        label = { Text(stringResource(R.string.zero_trust_team)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = zeroTrustClientId,
+                        onValueChange = { zeroTrustClientId = it },
+                        label = { Text(stringResource(R.string.zero_trust_client_id)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = zeroTrustClientSecret,
+                        onValueChange = { zeroTrustClientSecret = it },
+                        label = { Text(stringResource(R.string.zero_trust_client_secret)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (zeroTrustTeam.isBlank() || zeroTrustClientId.isBlank() || zeroTrustClientSecret.isBlank()) {
+                        HelpText(R.string.zero_trust_credentials_required)
+                    }
+                } else {
+                    OutlinedTextField(
+                        value = jwt,
+                        onValueChange = { jwt = it },
+                        label = { Text(stringResource(R.string.device_jwt)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 Button(
-                    enabled = !registering,
+                    enabled = !registering && (!useServiceToken ||
+                        (zeroTrustTeam.isNotBlank() && zeroTrustClientId.isNotBlank() && zeroTrustClientSecret.isNotBlank())),
                     onClick = {
                         registering = true
                         registerFailed = false
                         val token = jwt.trim()
+                        val team = zeroTrustTeam.trim()
+                        val clientId = zeroTrustClientId.trim()
+                        val clientSecret = zeroTrustClientSecret
                         val name = deviceName.trim()
                         scope.launch {
                             try {
-                                val result = withContext(Dispatchers.IO) { Mobile.registerAccount(token, name) }
+                                val result = withContext(Dispatchers.IO) {
+                                    if (useServiceToken) {
+                                        Mobile.registerAccountWithServiceToken(team, clientId, clientSecret, name)
+                                    } else {
+                                        Mobile.registerAccount(token, name)
+                                    }
+                                }
                                 if (result.startsWith("error:")) {
                                     registerFailed = true
                                 } else {
                                     load(result)
                                     jwt = ""
                                 }
+                                if (useServiceToken) zeroTrustClientSecret = ""
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (_: Exception) {
                                 registerFailed = true
                             } finally {
+                                if (useServiceToken) zeroTrustClientSecret = ""
                                 registering = false
                             }
                         }
